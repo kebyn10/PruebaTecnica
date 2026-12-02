@@ -1,0 +1,23 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+
+load_dotenv(
+    Path(__file__).resolve().parents[2] / ".env"
+)
+
+SESSION_COOKIE_NAME = "session_token"
+
+COOKIE_SECURE = (
+    os.getenv("COOKIE_SECURE", "true").lower() == "true"
+)
+
+ALLOWED_ORIGINS = {
+    origin.strip()
+    for origin in os.getenv(
+        "APP_ALLOWED_ORIGINS", ""
+    ).split(",")
+    if origin.strip()
+}

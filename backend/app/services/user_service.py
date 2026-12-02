@@ -1,0 +1,76 @@
+import uuid
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.security import hash_password
+from app.models.user import User
+from app.schemas.user import UserCreate
+
+
+class DuplicateEmailError(Exception):
+    pass
+
+
+def create_user(
+    db: Session,
+    data: UserCreate
+) -> User:
+
+    statement = select(User).where(
+        User.email == data.email
+    )
+
+    existing_user = db.scalar(statement)
+
+    if existing_user is not None:
+        raise DuplicateEmailError()
+
+    user = User(
+        name=data.name,
+        email=data.email,
+        password_hash=hash_password(data.password),
+        role=data.role,
+        is_active=True
+    )
+
+    try:
+        db.add(user)
+        db.commit()
+
+    except IntegrityError as error:
+        db.rollback()
+
+        if getattr(error.orig, "sqlstate", None) == "23505":
+            raise DuplicateEmailError() from error
+
+        raise
+
+    db.refresh(user)
+
+    return user
+
+
+def list_users(
+    db: Session,
+    offset: int = 0,
+    limit: int = 100
+) -> list[User]:
+
+    statement = (
+        select(User)
+        .order_by(User.created_at.desc(), User.id)
+        .offset(offset)
+        .limit(limit)
+    )
+
+    return list(db.scalars(statement).all())
+
+
+def get_user_by_id(
+    db: Session,
+    user_id: uuid.UUID
+) -> User | None:
+
+    return db.get(User, user_id)
