@@ -21,3 +21,6 @@ ALLOWED_ORIGINS = {
     ).split(",")
     if origin.strip()
 }
+
+
+LIVEKIT_URL = os.environ["LIVEKIT_URL"]

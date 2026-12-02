@@ -16,13 +16,16 @@ from app.core.dependencies import (
     require_trusted_origin
 )
 
-from app.schemas.user import UserCreate, UserResponse
+from app.schemas.user import UserCreate, UserResponse,UserUpdate
 
 from app.services.user_service import (
     create_user,
     list_users,
     get_user_by_id,
-    DuplicateEmailError
+    update_user,
+    DuplicateEmailError,
+    UserNotFoundError,
+    AdminDeactivationError
 )
 
 
@@ -85,3 +88,32 @@ def get_by_id(
         )
 
     return user
+
+
+
+
+@router.patch(
+    "/{user_id}",
+    response_model=UserResponse,
+    dependencies=[Depends(require_trusted_origin)]
+)
+def update(
+    user_id: uuid.UUID,
+    data: UserUpdate,
+    db: Session = Depends(get_db)
+):
+
+    try:
+        return update_user(db, user_id, data)
+
+    except UserNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found."
+        )
+
+    except AdminDeactivationError:
+        raise HTTPException(
+            status_code=403,
+            detail="Administrator accounts cannot be deactivated."
+        )

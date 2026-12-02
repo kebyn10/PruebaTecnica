@@ -1,12 +1,13 @@
 import uuid
-
-from sqlalchemy import select
+from datetime import datetime, timezone
+from sqlalchemy import select,update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
-from app.models.user import User
-from app.schemas.user import UserCreate
+from app.models.user import User,UserRole
+from app.models.session import UserSession
+from app.schemas.user import UserCreate, UserUpdate
 
 
 class DuplicateEmailError(Exception):
@@ -74,3 +75,69 @@ def get_user_by_id(
 ) -> User | None:
 
     return db.get(User, user_id)
+
+
+
+
+
+class UserNotFoundError(Exception):
+    pass
+
+
+class AdminDeactivationError(Exception):
+    pass
+
+
+def update_user(
+    db: Session,
+    user_id: uuid.UUID,
+    data: UserUpdate
+) -> User:
+
+    statement = (
+        select(User)
+        .where(User.id == user_id)
+        .with_for_update()
+    )
+
+    user = db.scalar(statement)
+
+    if user is None:
+        raise UserNotFoundError()
+
+    if (
+        user.role == UserRole.ADMIN
+        and data.is_active is False
+    ):
+        raise AdminDeactivationError()
+
+    changes = data.model_dump(exclude_unset=True)
+
+    for field, value in changes.items():
+        setattr(user, field, value)
+
+    if data.is_active is False:
+
+        statement = (
+            update(UserSession)
+            .where(
+                UserSession.user_id == user.id,
+                UserSession.revoked_at.is_(None)
+            )
+            .values(
+                revoked_at=datetime.now(timezone.utc)
+            )
+        )
+
+        db.execute(statement)
+
+    try:
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+    db.refresh(user)
+
+    return user

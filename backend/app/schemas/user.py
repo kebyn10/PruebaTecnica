@@ -6,7 +6,8 @@ from pydantic import (
     EmailStr,
     Field,
     ConfigDict,
-    field_validator
+    field_validator,
+    model_validator
 )
 
 from app.models.user import UserRole
@@ -53,3 +54,39 @@ class UserResponse(BaseModel):
     created_at: datetime
 
     updated_at: datetime
+
+
+
+class UserUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100
+    )
+
+    is_active: bool | None = Field(
+        default=None,
+        strict=True
+    )
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def normalize_name(cls, value):
+        if isinstance(value, str):
+            return value.strip()
+
+        return value
+
+    @model_validator(mode="after")
+    def validate_update(self):
+
+        if not self.model_fields_set:
+            raise ValueError("At least one field is required.")
+
+        for field in self.model_fields_set:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null.")
+
+        return self
