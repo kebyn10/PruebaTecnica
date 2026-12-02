@@ -1,3 +1,11 @@
+"""
+Define el modelo ORM de llamadas y la enumeración de su máquina de estados.
+
+Representa la tabla `calls` en PostgreSQL junto con sus restricciones de
+integridad (`CheckConstraint`) para garantizar consistencia temporal y de
+participantes a nivel de base de datos.
+"""
+
 import uuid
 from datetime import datetime
 from enum import Enum
@@ -19,6 +27,12 @@ from app.core.database import Base
 
 
 class CallStatus(str, Enum):
+    """Estados posibles dentro del ciclo de vida de una llamada.
+
+    Estados activos: `RINGING`, `CONNECTING`, `IN_PROGRESS`.
+    Estados terminales: `COMPLETED`, `REJECTED`, `CANCELED`, `MISSED`, `FAILED`.
+    """
+
     RINGING = "ringing"
     CONNECTING = "connecting"
     IN_PROGRESS = "in_progress"
@@ -30,8 +44,17 @@ class CallStatus(str, Enum):
 
 
 class Call(Base):
+    """Modelo ORM para la tabla `calls`.
+
+    Registra el emisor (`caller_id`), receptor (`receiver_id`), el identificador
+    único de sala en LiveKit (`room_name`), el estado actual, las marcas de
+    tiempo UTC y la duración calculada en segundos.
+    """
+
     __tablename__ = "calls"
 
+    # Restricciones a nivel de PostgreSQL para reforzar invariantes de negocio
+    # incluso ante escrituras fuera del flujo normal de la aplicación.
     __table_args__ = (
         CheckConstraint(
             "caller_id <> receiver_id",
@@ -61,6 +84,7 @@ class Call(Base):
         default=uuid.uuid4
     )
 
+    # ondelete="RESTRICT" impide borrar usuarios que tengan historial de llamadas.
     caller_id: Mapped[uuid.UUID] = mapped_column(
         Uuid,
         ForeignKey("users.id", ondelete="RESTRICT"),

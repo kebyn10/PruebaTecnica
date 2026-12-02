@@ -1,3 +1,11 @@
+"""
+Define las dependencias reutilizables de autenticación, autorización y CSRF.
+
+FastAPI inyecta estas funciones en los routers para validar la cookie de sesión,
+verificar el origen de peticiones mutables y restringir rutas administrativas
+según el rol del usuario autenticado.
+"""
+
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
@@ -13,6 +21,19 @@ def get_current_user(
     request: Request,
     db: Session = Depends(get_db)
 ) -> User:
+    """Obtiene y valida el usuario autenticado a partir de la cookie de sesión.
+
+    Args:
+        request: Petición HTTP entrante con las cookies del cliente.
+        db: Sesión de base de datos inyectada por FastAPI.
+
+    Returns:
+        User: Usuario activo asociado a una sesión vigente y no revocada.
+
+    Raises:
+        HTTPException: Con código 401 si falta la cookie o la sesión es inválida,
+            expiró, fue revocada o el usuario está inactivo.
+    """
 
     token = request.cookies.get(
         SESSION_COOKIE_NAME
@@ -36,6 +57,18 @@ def get_current_user(
 
 
 def require_trusted_origin(request: Request) -> None:
+    """Mitiga ataques CSRF verificando que la cabecera Origin sea confiable.
+
+    Se aplica en endpoints que modifican estado (POST, PATCH). Al exigir que
+    `Origin` esté presente en `ALLOWED_ORIGINS`, bloquea peticiones enviadas
+    desde sitios de terceros y también peticiones sin cabecera `Origin`.
+
+    Args:
+        request: Petición HTTP entrante.
+
+    Raises:
+        HTTPException: Con código 403 si el origen falta o no está permitido.
+    """
 
     origin = request.headers.get("origin")
 
@@ -53,6 +86,17 @@ def require_trusted_origin(request: Request) -> None:
 def require_admin(
     current_user: User = Depends(get_current_user)
 ) -> User:
+    """Restringe el acceso únicamente a usuarios con rol administrador.
+
+    Args:
+        current_user: Usuario autenticado resuelto por `get_current_user`.
+
+    Returns:
+        User: El mismo usuario autenticado si posee rol `UserRole.ADMIN`.
+
+    Raises:
+        HTTPException: Con código 403 si el usuario tiene rol `UserRole.USER`.
+    """
 
     if current_user.role != UserRole.ADMIN:
         raise HTTPException(

@@ -1,3 +1,11 @@
+"""
+Gestiona las operaciones de autenticación y el ciclo de vida de las sesiones.
+
+Centraliza la verificación de credenciales contra hashes Argon2 (mitigando
+diferencias de tiempo cuando el correo no existe), así como la emisión,
+consulta y revocación de sesiones persistidas en PostgreSQL.
+"""
+
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, update
@@ -16,6 +24,8 @@ from app.core.security import (
 
 SESSION_DURATION_HOURS = 8
 
+# Hash auxiliar calculado al cargar el módulo para ejecutar Argon2 incluso
+# cuando el correo no existe, reduciendo diferencias de tiempo observables.
 DUMMY_PASSWORD_HASH = hash_password(generate_session_token())
 
 
@@ -24,6 +34,17 @@ def authenticate_user(
     email: str,
     password: str
 ) -> User | None:
+    """Valida las credenciales de un usuario y verifica que su cuenta esté activa.
+
+    Args:
+        db: Sesión de base de datos.
+        email: Correo electrónico ingresado (se normaliza a minúsculas).
+        password: Contraseña en texto plano a verificar.
+
+    Returns:
+        User | None: Instancia del usuario si las credenciales son válidas y la
+            cuenta está activa; None en cualquier otro caso.
+    """
 
     statement = select(User).where(
         User.email == email.lower()
@@ -52,6 +73,19 @@ def create_session(
     db: Session,
     user: User
 ) -> str:
+    """Crea una nueva sesión persistida en PostgreSQL y devuelve el token en claro.
+
+    Solo se almacena el hash SHA-256 del token en la tabla `sessions`. El token
+    original se retorna una única vez para enviarse en la cookie HttpOnly.
+    La expiración es absoluta (8 horas desde la creación, sin renovación deslizante).
+
+    Args:
+        db: Sesión de base de datos.
+        user: Usuario autenticado propietario de la sesión.
+
+    Returns:
+        str: Token opaco aleatorio que debe enviarse al cliente en la cookie.
+    """
 
     token = generate_session_token()
 
@@ -76,6 +110,19 @@ def get_authenticated_user(
     db: Session,
     token: str
 ) -> User | None:
+    """Resuelve el usuario autenticado a partir del token de sesión de la cookie.
+
+    Exige simultáneamente que el hash del token exista, la sesión no haya sido
+    revocada (`revoked_at IS NULL`), no haya expirado (`expires_at > now`) y
+    el usuario continúe activo (`is_active IS TRUE`).
+
+    Args:
+        db: Sesión de base de datos.
+        token: Token opaco recibido en la cookie de sesión.
+
+    Returns:
+        User | None: Usuario válido si la sesión está vigente; None en caso contrario.
+    """
 
     token_hash = hash_session_token(token)
 
@@ -102,6 +149,12 @@ def revoke_session(
     db: Session,
     token: str
 ) -> None:
+    """Marca una sesión como revocada en PostgreSQL si aún estaba activa.
+
+    Args:
+        db: Sesión de base de datos.
+        token: Token opaco de la sesión que se desea invalidar.
+    """
 
     statement = (
         update(UserSession)

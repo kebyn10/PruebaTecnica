@@ -1,0 +1,1050 @@
+# ROL
+
+Actúa como un **Senior Frontend Developer, Software Architect y UI/UX Designer**, especializado en React, TypeScript, Material UI, FastAPI, WebRTC y LiveKit.
+
+Tu misión es diseñar e implementar completamente el frontend de una plataforma de comunicación privada entre la portería de un conjunto residencial y sus residentes.
+
+Este proyecto corresponde a una prueba técnica de desarrollo Full Stack que será evaluada por personal con conocimientos avanzados de ingeniería de software. Por lo tanto, necesito una solución profesional, funcional, segura, mantenible y fácil de sustentar técnicamente.
+
+# 1. CONTEXTO DEL PROYECTO
+
+El backend ya está desarrollado y sus principales funcionalidades fueron probadas manualmente mediante Swagger, PostgreSQL y LiveKit Meet.
+
+La estructura actual es:
+
+```text
+prueba/
+├── backend/
+├── frontend/
+├── docker-compose.yml
+└── .gitignore
+```
+
+## Backend existente
+
+- Python.
+- FastAPI.
+- PostgreSQL.
+- SQLAlchemy.
+- Alembic.
+- Docker.
+- Autenticación mediante sesiones persistidas en base de datos.
+- Cookies HttpOnly.
+- Protección contra CSRF mediante validación del origen.
+- Contraseñas protegidas mediante Argon2.
+- Autorización basada en roles (RBAC).
+- LiveKit Cloud para comunicación privada de voz mediante WebRTC.
+- Máquina de estados de llamadas.
+- Control de concurrencia mediante bloqueos pesimistas.
+- Registro de historial y duración.
+- Expiración de llamadas sin respuesta.
+- Recuperación de llamadas abandonadas.
+- Detección de desconexiones mediante sincronización con LiveKit.
+- Creación y eliminación controlada de salas multimedia.
+
+## Frontend existente
+
+Ya se creó el proyecto base y se instalaron las siguientes tecnologías:
+
+- React.
+- Vite.
+- TypeScript.
+- Material UI.
+- Material UI Icons.
+- Emotion.
+- Axios.
+- React Router DOM.
+- TanStack React Query.
+- LiveKit Client.
+
+Utiliza las dependencias existentes y sus versiones instaladas.
+
+No instales librerías innecesarias ni reemplaces las tecnologías seleccionadas.
+
+# 2. INSPECCIÓN OBLIGATORIA ANTES DE PROGRAMAR
+
+Antes de modificar cualquier archivo:
+
+1. Inspecciona completamente el backend.
+2. Revisa los routers, servicios, modelos, esquemas Pydantic, configuración y dependencias de autenticación.
+3. Identifica todos los endpoints existentes.
+4. Comprueba los contratos reales de entrada y salida.
+5. Identifica los códigos HTTP y errores de negocio.
+6. Comprueba cómo funcionan las cookies de sesión.
+7. Revisa la máquina de estados de llamadas.
+8. Comprueba cómo se generan los tokens de LiveKit.
+9. Inspecciona el proyecto React y las versiones instaladas.
+10. Si el documento original de la prueba técnica está disponible en el repositorio, léelo y verifica todos sus requisitos.
+
+No inventes endpoints, propiedades, permisos ni respuestas del backend.
+
+El código existente del backend debe ser la fuente de verdad.
+
+Después de realizar este análisis, implementa el frontend completo. No te limites a entregar recomendaciones o un plan.
+
+# 3. OBJETIVO PRINCIPAL
+
+Construir una plataforma web moderna que permita:
+
+- Iniciar y cerrar sesión.
+- Diferenciar los perfiles Administrador y Usuario.
+- Administrar usuarios.
+- Consultar contactos autorizados.
+- Realizar y recibir llamadas de voz privadas.
+- Aceptar, rechazar, cancelar y finalizar llamadas.
+- Escuchar audio real entre los participantes.
+- Consultar el historial de llamadas.
+- Visualizar estados y duraciones.
+- Gestionar errores, sesiones expiradas y desconexiones.
+
+Todas las funcionalidades deben estar conectadas al backend real.
+
+**No utilizar datos simulados, usuarios ficticios definidos en el frontend, respuestas hardcodeadas ni llamadas multimedia falsas.**
+
+# 4. DISEÑO VISUAL Y EXPERIENCIA DE USUARIO
+
+Quiero una interfaz de calidad equivalente a una aplicación SaaS profesional, específicamente diseñada para comunicación residencial y seguridad.
+
+Nombre provisional de la plataforma: **Nexo — Comunicación residencial privada**.
+
+Centraliza este nombre para que pueda modificarse fácilmente.
+
+## Identidad visual
+
+Utiliza una estética moderna, tecnológica, elegante y minimalista.
+
+Paleta de referencia:
+
+- Azul oscuro: `#0F172A`.
+- Azul principal: `#2563EB`.
+- Azul secundario: `#3B82F6`.
+- Fondo general: `#F8FAFC`.
+- Superficies: `#FFFFFF`.
+- Texto principal: `#0F172A`.
+- Texto secundario: `#64748B`.
+- Bordes: `#E2E8F0`.
+- Verde: `#16A34A`.
+- Rojo: `#DC2626`.
+- Ámbar: `#D97706`.
+
+Utiliza una tipografía moderna, legible y profesional, preferiblemente Inter o una alternativa local con buenos fallbacks.
+
+## Principios de diseño
+
+- Jerarquía visual clara.
+- Espaciados consistentes.
+- Bordes redondeados moderados.
+- Sombras suaves.
+- Iconografía coherente.
+- Excelente contraste.
+- Componentes visualmente equilibrados.
+- Diseño responsive para escritorio, tablet y móvil.
+- Estados interactivos claros.
+- Formularios accesibles.
+- Evitar saturación visual.
+- Evitar degradados excesivos.
+- Evitar interfaces genéricas que parezcan plantillas administrativas sin personalización.
+- Evitar tarjetas innecesariamente grandes o espacios vacíos sin propósito.
+- No abusar del glassmorphism.
+
+Centraliza el sistema visual mediante `createTheme()` de Material UI.
+
+Define globalmente:
+
+- Colores.
+- Tipografía.
+- Espaciados.
+- Sombras.
+- Bordes.
+- Estilos de botones.
+- Inputs.
+- Tablas.
+- Diálogos.
+- Tooltips.
+- Chips.
+- Estados de foco.
+
+La interfaz debe parecer un producto terminado, no un prototipo académico.
+
+# 5. ANIMACIONES Y MICROINTERACCIONES
+
+Implementa animaciones fluidas y elegantes que aporten valor a la experiencia.
+
+Utiliza inicialmente las capacidades de Material UI, Emotion, CSS transitions y CSS keyframes.
+
+No agregues una librería de animaciones adicional salvo que esté técnicamente justificado.
+
+Incorpora:
+
+- Entrada suave de las pantallas.
+- Transiciones entre rutas.
+- Aparición progresiva de componentes del dashboard.
+- Hover sutil en botones y tarjetas interactivas.
+- Apertura y cierre animado de diálogos.
+- Transiciones de la barra lateral.
+- Skeleton loaders durante consultas.
+- Animaciones suaves en las notificaciones.
+- Indicador pulsante durante una llamada entrante.
+- Ondas visuales alrededor del avatar mientras se establece una llamada.
+- Transiciones entre estados de llamada.
+- Indicadores multimedia reactivos al audio real, si se implementan.
+
+No simules actividad de voz cuando no exista audio.
+
+Las animaciones deben ser ligeras, consistentes y respetar `prefers-reduced-motion`.
+
+No sacrifiques rendimiento ni funcionalidad por efectos visuales.
+
+# 6. ARQUITECTURA DEL FRONTEND
+
+Implementa una arquitectura modular, escalable y fácil de mantener.
+
+Utiliza como referencia:
+
+```text
+frontend/
+├── public/
+├── src/
+│   ├── api/
+│   │   ├── client.ts
+│   │   ├── auth.api.ts
+│   │   ├── users.api.ts
+│   │   └── calls.api.ts
+│   ├── components/
+│   │   ├── common/
+│   │   └── feedback/
+│   ├── context/
+│   │   ├── AuthContext.tsx
+│   │   └── CallContext.tsx
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── users/
+│   │   └── calls/
+│   ├── hooks/
+│   ├── layouts/
+│   │   └── DashboardLayout.tsx
+│   ├── pages/
+│   │   ├── LoginPage.tsx
+│   │   ├── DashboardPage.tsx
+│   │   ├── UsersPage.tsx
+│   │   ├── ContactsPage.tsx
+│   │   ├── CallHistoryPage.tsx
+│   │   └── NotFoundPage.tsx
+│   ├── routes/
+│   │   ├── AppRouter.tsx
+│   │   └── ProtectedRoute.tsx
+│   ├── theme/
+│   ├── types/
+│   ├── utils/
+│   ├── App.tsx
+│   └── main.tsx
+├── package.json
+└── vite.config.ts
+```
+
+Puedes adaptar esta estructura si existe una organización más coherente, pero evita la sobreingeniería.
+
+## Calidad del código
+
+- TypeScript estricto.
+- Evitar `any`.
+- Componentes con responsabilidades claras.
+- Hooks reutilizables.
+- Tipos centralizados.
+- Separación entre presentación, servicios HTTP y lógica multimedia.
+- Evitar duplicación.
+- Nombres descriptivos.
+- Funciones pequeñas y comprensibles.
+- Manejo explícito de errores.
+- Evitar componentes monolíticos.
+- No utilizar abstracciones innecesarias.
+- Comentarios únicamente donde aporten valor técnico.
+
+Utiliza TanStack Query para gestionar el estado del servidor y Context API para la sesión y el ciclo de vida global de las llamadas.
+
+# 7. COMUNICACIÓN CON FASTAPI
+
+Configura el proxy de Vite para redirigir las peticiones desde:
+
+```text
+/api/*
+```
+
+Hacia:
+
+```text
+http://127.0.0.1:8000/*
+```
+
+Elimina el prefijo `/api` al reenviar las solicitudes.
+
+Configura el servidor de Vite en el puerto `5173` con `strictPort: true` para evitar cambios de puerto incompatibles con los orígenes autorizados.
+
+Inspecciona la configuración real de CSRF y cookies antes de implementar el proxy.
+
+Utiliza una instancia centralizada de Axios con:
+
+- `baseURL: "/api"`.
+- `withCredentials: true`.
+- Timeout razonable.
+- Manejo centralizado de errores.
+
+No deshabilites las protecciones del backend para solucionar problemas de integración.
+
+## Autenticación segura
+
+El backend utiliza cookies HttpOnly.
+
+Por lo tanto:
+
+- No almacenes tokens de autenticación en localStorage.
+- No almacenes tokens de autenticación en sessionStorage.
+- No intentes leer las cookies HttpOnly mediante JavaScript.
+- No expongas contraseñas.
+- No incluyas secretos de LiveKit en variables `VITE_*`.
+- No envíes credenciales privadas al navegador.
+- No registres JWT multimedia ni información sensible en consola.
+- Conserva los JWT multimedia únicamente en memoria durante la conexión.
+
+Implementa un manejo adecuado de:
+
+- `401 Unauthorized`.
+- `403 Forbidden`.
+- `404 Not Found`.
+- `409 Conflict`.
+- `422 Unprocessable Entity`.
+- `503 Service Unavailable`.
+- Errores de red.
+- Sesiones expiradas.
+
+Evita bucles de redirección y múltiples notificaciones simultáneas ante un mismo error.
+
+# 8. PANTALLA DE LOGIN
+
+Diseña una pantalla de inicio de sesión premium.
+
+## Escritorio
+
+Utiliza una composición dividida:
+
+Panel izquierdo:
+
+- Identidad visual de Nexo.
+- Ilustración abstracta relacionada con comunicación y seguridad.
+- Elementos gráficos creados mediante CSS o SVG.
+- Ondas de comunicación discretamente animadas.
+- Mensaje principal: “Conectamos hogares, protegemos la privacidad”.
+- Texto breve explicando la comunicación privada entre portería y residentes.
+
+Panel derecho:
+
+- Logotipo.
+- Título de bienvenida.
+- Campo de correo electrónico.
+- Campo de contraseña.
+- Botón para mostrar u ocultar contraseña.
+- Botón principal para iniciar sesión.
+- Indicador de carga durante la petición.
+- Mensajes de validación.
+- Manejo de credenciales incorrectas.
+
+No agregues opciones de recuperación de contraseña, registro público o funcionalidades que el backend no soporte.
+
+En dispositivos móviles, adapta la composición para que el formulario tenga prioridad.
+
+## Endpoints
+
+```http
+POST /auth/login
+GET /auth/me
+POST /auth/logout
+```
+
+Al iniciar la aplicación, consulta `/auth/me` para restaurar la sesión existente.
+
+Durante esta verificación, muestra un estado de carga apropiado y evita mostrar contenido protegido antes de conocer el usuario autenticado.
+
+# 9. AUTORIZACIÓN Y RUTAS PROTEGIDAS
+
+El sistema tiene exactamente dos roles:
+
+```typescript
+type UserRole = "admin" | "user";
+```
+
+Representación visual:
+
+- `admin`: Administrador / Portería.
+- `user`: Residente.
+
+Implementa rutas protegidas.
+
+El administrador podrá acceder al módulo de administración de usuarios, contactos, llamadas e historial.
+
+El residente podrá acceder a sus contactos autorizados, llamadas e historial personal.
+
+El residente no debe tener acceso al módulo administrativo.
+
+Si un residente intenta ingresar directamente mediante la URL, debe ser redirigido o recibir una pantalla de acceso restringido.
+
+No confíes exclusivamente en ocultar elementos visuales. El backend seguirá siendo la autoridad definitiva de autorización.
+
+# 10. LAYOUT PRINCIPAL
+
+Construye un layout compartido para ambos perfiles.
+
+## Sidebar
+
+Incluye:
+
+- Identidad visual y logotipo.
+- Inicio.
+- Contactos.
+- Historial de llamadas.
+- Administración de usuarios, exclusivamente para administradores.
+- Información del usuario autenticado.
+- Indicador visual del rol.
+- Opción de cerrar sesión.
+
+La barra lateral debe ser colapsable y responsive.
+
+## Header
+
+Incluye:
+
+- Título de la sección actual.
+- Breadcrumbs cuando aporten valor.
+- Avatar del usuario.
+- Nombre del usuario autenticado.
+- Menú de perfil con cierre de sesión.
+- Indicador de llamada activa cuando corresponda.
+
+No agregues notificaciones, ajustes ni acciones decorativas que no tengan una funcionalidad implementada.
+
+# 11. DASHBOARD DEL ADMINISTRADOR
+
+Construye un dashboard profesional para portería.
+
+Debe incluir:
+
+- Saludo personalizado.
+- Resumen de actividad.
+- Cantidad de residentes activos, si puede calcularse correctamente.
+- Cantidad de llamadas registradas en el historial personal.
+- Llamadas completadas.
+- Llamadas perdidas.
+- Actividad reciente.
+- Acceso rápido a contactos.
+- Acceso rápido a administración de usuarios.
+- Botones funcionales para realizar llamadas.
+
+Si implementas estadísticas, utiliza únicamente datos reales.
+
+Respeta la paginación del backend. No presentes el total de una página como si fuera el total global del sistema.
+
+No inventes estados de presencia como “En línea” si el backend no proporciona esa información.
+
+Un usuario activo administrativamente no significa necesariamente que esté conectado en tiempo real.
+
+# 12. ADMINISTRACIÓN DE USUARIOS
+
+Integra los endpoints existentes:
+
+```http
+GET /users
+GET /users/{user_id}
+POST /users
+PATCH /users/{user_id}
+```
+
+Verifica sus contratos directamente en el backend.
+
+## Pantalla de usuarios
+
+Implementa una tabla profesional con:
+
+- Avatar generado a partir de iniciales.
+- Nombre.
+- Correo electrónico.
+- Rol.
+- Estado activo o inactivo.
+- Fecha de creación.
+- Acciones disponibles.
+
+Incorpora:
+
+- Búsqueda.
+- Filtros por rol.
+- Filtros por estado.
+- Paginación compatible con el backend.
+- Skeletons.
+- Estados vacíos.
+- Mensajes de error.
+- Confirmaciones de acciones sensibles.
+
+Si la búsqueda o los filtros se realizan en el cliente, asegúrate de que su alcance sea claro y no oculten resultados de otras páginas sin advertencia.
+
+## Creación de usuarios
+
+Implementa un diálogo o drawer elegante con:
+
+- Nombre.
+- Correo electrónico.
+- Contraseña.
+- Confirmación de contraseña, únicamente como validación local.
+- Selección de rol.
+
+Respeta las validaciones de los esquemas Pydantic.
+
+Gestiona correos duplicados y errores de validación del backend.
+
+No envíes el campo de confirmación de contraseña si no pertenece al contrato de la API.
+
+## Edición de usuarios
+
+Permite únicamente las modificaciones soportadas por el backend.
+
+Actualmente se contempla:
+
+- Modificar nombre.
+- Activar usuario.
+- Desactivar usuario.
+
+No implementes cambios de correo, contraseña o rol si no existe un endpoint autorizado para ello.
+
+No permitas eliminar usuarios ni desactivar administradores cuando el backend lo prohíbe.
+
+# 13. DASHBOARD DEL RESIDENTE
+
+Diseña una pantalla más sencilla y enfocada en comunicación.
+
+Incluye:
+
+- Saludo personalizado.
+- Identidad del residente.
+- Acción principal para comunicarse con portería.
+- Contactos autorizados.
+- Historial reciente.
+- Resumen de llamadas.
+- Estado de una comunicación pendiente o activa.
+
+La acción de contactar con portería debe ser claramente visible y accesible.
+
+No mostrar funcionalidades administrativas.
+
+# 14. CONTACTOS AUTORIZADOS
+
+Utiliza:
+
+```http
+GET /calls/contacts
+```
+
+Muestra únicamente los contactos devueltos por el backend.
+
+Reglas:
+
+- Los administradores pueden llamar a residentes autorizados.
+- Los residentes pueden llamar a administradores autorizados.
+- No se permiten llamadas a uno mismo.
+- No se permiten llamadas entre usuarios del mismo rol.
+- El backend controla si los participantes están ocupados.
+
+Cada contacto debe mostrar:
+
+- Avatar.
+- Nombre.
+- Rol.
+- Botón de llamada de voz.
+- Información de disponibilidad únicamente si realmente está respaldada por la API.
+
+No mostrar números telefónicos, ya que nuestro sistema no los utiliza.
+
+Cuando el backend responda `409` por un participante ocupado, muestra un mensaje comprensible en español.
+
+# 15. MÓDULO DE COMUNICACIÓN PRIVADA
+
+Este es el módulo más importante de toda la prueba técnica.
+
+Debe funcionar con audio real entre dos usuarios autenticados.
+
+Integra todos los endpoints existentes:
+
+```http
+POST /calls
+GET /calls
+GET /calls/incoming
+GET /calls/contacts
+GET /calls/{call_id}
+POST /calls/{call_id}/accept
+POST /calls/{call_id}/reject
+POST /calls/{call_id}/cancel
+POST /calls/{call_id}/token
+POST /calls/{call_id}/sync
+POST /calls/{call_id}/end
+```
+
+Verifica que todos coincidan con el backend antes de utilizarlos.
+
+## Máquina de estados
+
+```typescript
+type CallStatus =
+  | "ringing"
+  | "connecting"
+  | "in_progress"
+  | "completed"
+  | "rejected"
+  | "canceled"
+  | "missed"
+  | "failed";
+```
+
+La interfaz debe reaccionar correctamente a cada estado:
+
+| Estado | Representación |
+|---|---|
+| ringing | Llamando o llamada entrante. |
+| connecting | Estableciendo comunicación. |
+| in_progress | Llamada en curso. |
+| completed | Llamada finalizada. |
+| rejected | Llamada rechazada. |
+| canceled | Llamada cancelada. |
+| missed | Llamada sin respuesta. |
+| failed | No se pudo establecer la comunicación. |
+
+El backend es la fuente de verdad.
+
+No inventes transiciones locales que contradigan el estado persistido.
+
+# 16. LLAMADAS SALIENTES
+
+Cuando un usuario presione el botón de llamar:
+
+1. Ejecuta `POST /calls`.
+2. Guarda el identificador de la llamada actual.
+3. Muestra una interfaz animada de llamada saliente.
+4. Consulta periódicamente el estado real.
+5. Permite cancelar mientras la llamada está en `ringing`.
+6. Si el receptor acepta, inicia la integración multimedia.
+7. Si el receptor rechaza, muestra el estado correspondiente.
+8. Si la llamada expira, informa que no fue contestada.
+
+## Diseño del diálogo
+
+- Avatar grande del contacto.
+- Ondas animadas alrededor del avatar.
+- Nombre del contacto.
+- Indicador “Llamando...”.
+- Tiempo transcurrido de espera.
+- Botón rojo para cancelar.
+- Transiciones fluidas entre estados.
+
+El contador visual no debe sustituir la lógica de expiración del servidor.
+
+# 17. LLAMADAS ENTRANTES
+
+Consulta periódicamente:
+
+```http
+GET /calls/incoming
+```
+
+Utiliza TanStack Query para realizar polling aproximadamente cada 2 segundos cuando el usuario esté autenticado.
+
+La recepción de llamadas debe funcionar independientemente de la sección actual de la aplicación.
+
+Cuando exista una llamada entrante, muestra un diálogo o panel global con:
+
+- Avatar del emisor.
+- Nombre del emisor, obtenido de los contactos disponibles.
+- Identificación del rol.
+- Texto “Llamada entrante”.
+- Animación pulsante.
+- Botón verde de aceptar.
+- Botón rojo de rechazar.
+
+Puedes incorporar un tono de llamada local, respetando las restricciones de reproducción automática del navegador. Si el sonido está bloqueado, la llamada debe seguir siendo visible y funcional.
+
+No repitas sonidos, notificaciones ni diálogos por cada respuesta de polling.
+
+# 18. INTEGRACIÓN REAL CON LIVEKIT
+
+Utiliza directamente `livekit-client`.
+
+No utilizar LiveKit Meet como interfaz final.
+
+Cuando el backend indique `connecting`, solicita:
+
+```http
+POST /calls/{call_id}/token
+```
+
+La respuesta contiene:
+
+```typescript
+interface CallTokenResponse {
+  server_url: string;
+  participant_token: string;
+}
+```
+
+Utiliza estas credenciales para conectar una instancia de `Room` al servidor multimedia.
+
+Implementa correctamente:
+
+- Conexión a la sala.
+- Publicación del micrófono local.
+- Suscripción al audio remoto.
+- Reproducción de los tracks remotos.
+- Permisos del navegador.
+- Manejo de errores multimedia.
+- Silenciar y reactivar el micrófono.
+- Desconexión.
+- Limpieza de recursos.
+- Eventos de reconexión.
+- Eventos de salida de participantes.
+- Manejo de reproducción automática bloqueada.
+
+La comunicación debe ser exclusivamente de voz.
+
+No publiques cámara ni pantalla.
+
+No agregues videollamadas, chat, grabación de conversaciones ni llamadas telefónicas tradicionales.
+
+## Gestión del ciclo de vida
+
+- No crees múltiples instancias de `Room` para una misma llamada.
+- No generes tokens en cada renderizado.
+- Evita conexiones duplicadas por React Strict Mode.
+- Evita listeners duplicados.
+- Limpia los listeners al finalizar.
+- Desconecta la sala al terminar la llamada.
+- Libera el micrófono.
+- Elimina los elementos de audio remoto cuando corresponda.
+- Gestiona correctamente operaciones asíncronas que finalicen después de cancelar una conexión.
+- No mantengas recursos multimedia activos después de cerrar sesión.
+
+La instancia multimedia debe persistir mientras el usuario navega entre las páginas de la aplicación.
+
+No vincules su ciclo de vida exclusivamente al montaje de una página o diálogo.
+
+# 19. SINCRONIZACIÓN DE LLAMADAS
+
+Nuestro backend utiliza consultas a LiveKit para confirmar la conexión real.
+
+Mientras una llamada esté en:
+
+```text
+connecting
+in_progress
+```
+
+Ejecuta periódicamente:
+
+```http
+POST /calls/{call_id}/sync
+```
+
+Utiliza un intervalo razonable, aproximadamente entre 2 y 3 segundos, evitando peticiones superpuestas.
+
+El backend determinará:
+
+- Si ambos participantes están conectados.
+- Si la llamada debe pasar a `in_progress`.
+- Si la conexión falló.
+- Si un participante abandonó la comunicación.
+- Si la llamada debe finalizar.
+
+Detén el polling cuando la llamada alcance un estado terminal.
+
+No envíes fechas de inicio, finalización ni duraciones calculadas por el frontend.
+
+Gestiona los errores temporales de LiveKit sin interpretar automáticamente un error HTTP 503 como una llamada finalizada.
+
+## Recuperación de sesión y llamadas
+
+Al recargar la página:
+
+- Recupera el usuario mediante `/auth/me`.
+- Consulta el historial para identificar llamadas no terminales.
+- Reconstruye el estado de llamada cuando corresponda.
+- Evita crear una segunda llamada por accidente.
+- Gestiona los estados de reconexión según las capacidades reales del backend.
+
+No dependas exclusivamente de información almacenada en Context para determinar si existe una llamada activa.
+
+# 20. INTERFAZ DE LLAMADA ACTIVA
+
+Diseña una experiencia de llamada moderna y cuidada.
+
+Quiero una interfaz visualmente atractiva que incluya:
+
+- Avatar protagonista.
+- Nombre del contacto.
+- Indicador de conexión.
+- Texto “Comunicación privada”.
+- Contador de duración en formato `MM:SS` o `HH:MM:SS`.
+- Indicador de micrófono silenciado.
+- Botón para silenciar y reactivar.
+- Botón rojo prominente para finalizar.
+- Indicador de reconexión cuando sea necesario.
+- Animaciones de audio vinculadas a actividad real.
+
+El contador debe comenzar cuando el backend devuelva `in_progress` y utilizar `started_at` como referencia.
+
+La duración definitiva siempre será `duration_seconds` devuelta por el backend.
+
+Permite minimizar la interfaz de llamada para continuar navegando por el dashboard, manteniendo un pequeño panel persistente con los controles esenciales.
+
+Minimizar la llamada no debe desconectar a LiveKit.
+
+Al ejecutar `/end`, sincroniza el estado con el backend y realiza la limpieza multimedia correspondiente.
+
+# 21. HISTORIAL DE LLAMADAS
+
+Utiliza:
+
+```http
+GET /calls
+```
+
+Implementa una tabla o vista de actividad profesional.
+
+Debe mostrar:
+
+- Contacto.
+- Dirección de llamada: entrante o saliente.
+- Estado.
+- Fecha de solicitud.
+- Hora de inicio, cuando corresponda.
+- Hora de finalización.
+- Duración registrada.
+
+Utiliza iconos y chips de colores para distinguir los estados:
+
+- Completada: verde.
+- Perdida: ámbar.
+- Rechazada: rojo.
+- Cancelada: gris.
+- Fallida: rojo.
+- En progreso: azul o verde.
+
+Incluye filtros y paginación coherentes con el contrato disponible.
+
+Formatea las fechas utilizando la zona horaria correspondiente al navegador y el idioma español.
+
+No muestres fechas UTC sin convertir cuando se presentan al usuario.
+
+Actualiza el historial después de finalizar, rechazar, cancelar o expirar una llamada.
+
+No expongas el historial de otros usuarios.
+
+# 22. ESTADOS DE CARGA Y ERRORES
+
+Toda consulta o acción debe manejar:
+
+- Cargando.
+- Éxito.
+- Error.
+- Sin resultados.
+- Sesión expirada.
+- Servicio temporalmente no disponible.
+
+Implementa componentes reutilizables para:
+
+- Loading.
+- Skeletons.
+- Empty states.
+- Error states.
+- ConfirmDialog.
+- Notificaciones Snackbar.
+
+Deshabilita temporalmente botones cuando exista una operación en curso para evitar peticiones duplicadas.
+
+Utiliza mensajes claros en español y traduce los errores de negocio del backend cuando sea conveniente.
+
+# 23. SEGURIDAD
+
+Respeta todas las medidas existentes del backend.
+
+Especialmente:
+
+- Autenticación mediante cookies HttpOnly.
+- Autorización basada en roles.
+- Protección CSRF.
+- Tokens multimedia restringidos a una sala.
+- Identidades multimedia mediante UUID.
+- Expiración de tokens.
+- Creación controlada de salas.
+- Protección de recursos pertenecientes a otros usuarios.
+- No almacenamiento de números telefónicos.
+
+Al cerrar sesión, limpia los datos del usuario y la caché de TanStack Query para evitar que una segunda sesión pueda visualizar información de la anterior.
+
+Gestiona las llamadas pendientes o activas al cerrar sesión utilizando los endpoints apropiados.
+
+Si una operación de finalización falla, informa adecuadamente y no asumas que el backend cerró la comunicación.
+
+No afirmes que existe cifrado de extremo a extremo si no se ha implementado explícitamente.
+
+# 24. RESTRICCIONES OBLIGATORIAS
+
+- No modificar innecesariamente el backend.
+- No eliminar endpoints.
+- No cambiar los contratos de la API.
+- No modificar los roles.
+- No debilitar las validaciones existentes.
+- No deshabilitar CSRF.
+- No exponer credenciales.
+- No utilizar datos simulados.
+- No crear funcionalidades que aparenten funcionar sin estar conectadas al backend.
+- No utilizar `localStorage` para tokens.
+- No instalar Tailwind.
+- No instalar Redux.
+- No sustituir Material UI.
+- No introducir dependencias innecesarias.
+- No modificar la base de datos sin una justificación imprescindible.
+- No utilizar LiveKit Meet dentro de la aplicación final.
+- No realizar commits ni push automáticamente sin autorización.
+
+Si encuentras un problema real en el backend que bloquea una funcionalidad, identifica su causa y documenta la corrección mínima necesaria.
+
+No ocultes los problemas mediante soluciones inseguras en el frontend.
+
+# 25. PRUEBAS OBLIGATORIAS
+
+Una vez implementado el frontend, verifica todas las funcionalidades posibles.
+
+## Autenticación
+
+- Login administrador.
+- Login residente.
+- Credenciales incorrectas.
+- Restauración de sesión al recargar.
+- Logout.
+- Acceso sin autenticación.
+- Acceso de residente a rutas administrativas.
+
+## Administración de usuarios
+
+- Listar usuarios.
+- Crear usuario.
+- Correo duplicado.
+- Editar nombre.
+- Desactivar usuario.
+- Reactivar usuario.
+- Protección de las operaciones restringidas.
+
+## Comunicación
+
+- Administrador llama a residente.
+- Residente llama a administrador.
+- Recepción de llamada.
+- Aceptación.
+- Rechazo.
+- Cancelación.
+- Expiración.
+- Audio bidireccional real.
+- Silenciar micrófono.
+- Reactivar micrófono.
+- Finalizar desde cualquiera de los participantes.
+- Actualización del historial.
+- Registro correcto de duración.
+- Detección de desconexión.
+- Participantes ocupados.
+- Recuperación de llamadas abandonadas.
+- Manejo de errores multimedia.
+- Cierre de sesión durante una llamada.
+- Navegación entre páginas durante una llamada activa.
+
+## Diseño
+
+- Responsive en escritorio, tablet y móvil.
+- Formularios accesibles.
+- Navegación mediante teclado.
+- Contraste adecuado.
+- Animaciones suaves.
+- Estados de carga consistentes.
+
+Ejecuta:
+
+```bash
+npm run build
+npm run lint
+```
+
+Corrige los errores de compilación, tipado y linting.
+
+No deshabilites reglas de TypeScript o ESLint únicamente para conseguir que la aplicación compile.
+
+Si no dispones de acceso a un navegador, micrófono o dos sesiones reales, declara explícitamente qué pruebas requieren verificación manual.
+
+No declares una funcionalidad como probada si no se ejecutó realmente.
+
+# 26. DOCUMENTACIÓN Y ENTREGA
+
+Al finalizar, proporciona un resumen técnico con:
+
+1. Archivos creados.
+2. Archivos modificados.
+3. Arquitectura implementada.
+4. Decisiones técnicas.
+5. Endpoints integrados.
+6. Funcionamiento de la autenticación.
+7. Funcionamiento de LiveKit.
+8. Gestión de la máquina de estados.
+9. Gestión del polling.
+10. Medidas de seguridad.
+11. Pruebas realmente ejecutadas.
+12. Limitaciones pendientes.
+13. Instrucciones para ejecutar el proyecto.
+14. Aspectos importantes para la sustentación técnica.
+
+Actualiza o crea el README necesario sin incluir credenciales reales.
+
+Explica que la privacidad telefónica se consigue mediante comunicación WebRTC entre identidades internas, sin utilizar ni compartir números de teléfono personales.
+
+Documenta las limitaciones de la sincronización por polling y su diferencia frente a una arquitectura de webhooks.
+
+# 27. ORDEN DE IMPLEMENTACIÓN
+
+Trabaja de forma organizada siguiendo estas fases:
+
+1. Inspección completa del proyecto.
+2. Configuración de Vite, Axios y TypeScript.
+3. Sistema visual de Material UI.
+4. Autenticación.
+5. Contexto de sesión.
+6. Rutas protegidas.
+7. Layout compartido.
+8. Dashboard del administrador.
+9. Administración de usuarios.
+10. Dashboard del residente.
+11. Contactos.
+12. Gestión global de llamadas.
+13. Integración real con LiveKit.
+14. Historial.
+15. Animaciones y refinamiento visual.
+16. Pruebas y corrección de errores.
+17. Documentación.
+
+No te detengas después de implementar solamente el diseño o la pantalla de login.
+
+Completa todas las fases que sean técnicamente posibles.
+
+# RESULTADO FINAL ESPERADO
+
+Necesito una aplicación web Full Stack completamente integrada, con una interfaz visualmente profesional, moderna y elegante, que permita demostrar todos los requisitos de la prueba técnica.
+
+La prioridad es:
+
+1. Funcionalidad real.
+2. Seguridad.
+3. Calidad del código.
+4. Experiencia de usuario.
+5. Calidad visual y animaciones.
+
+El resultado debe ser suficientemente sólido para presentarlo ante un evaluador técnico exigente.
+
+Comienza inspeccionando el repositorio completo y continúa con la implementación real. No entregues únicamente código de ejemplo ni explicaciones teóricas.

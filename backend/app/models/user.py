@@ -1,3 +1,11 @@
+"""
+Define el modelo ORM de usuarios y la enumeración de roles del sistema.
+
+Representa la tabla `users` en PostgreSQL, donde se almacenan las cuentas
+de portería/administración (`admin`) y residentes (`user`), sus credenciales
+hasheadas con Argon2 y su estado de activación.
+"""
+
 import uuid
 from datetime import datetime
 from enum import Enum
@@ -11,11 +19,19 @@ from app.core.database import Base
 
 
 class UserRole(str, Enum):
+    """Roles disponibles para control de acceso (RBAC) y reglas de llamada."""
+
     ADMIN = "admin"
     USER = "user"
 
 
 class User(Base):
+    """Modelo ORM para la tabla `users`.
+
+    Almacena la identidad única (UUID), datos de perfil, rol y estado de
+    habilitación de cada usuario del edificio residencial.
+    """
+
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -40,6 +56,7 @@ class User(Base):
         nullable=False
     )
 
+    # values_callable asegura que PostgreSQL persista los valores en minúscula ("admin", "user").
     role: Mapped[UserRole] = mapped_column(
         SQLEnum(
             UserRole,

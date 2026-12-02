@@ -1,3 +1,11 @@
+"""
+Script CLI interactivo para aprovisionar el usuario administrador inicial.
+
+Permite crear una cuenta con rol `UserRole.ADMIN` directamente en PostgreSQL
+reutilizando los esquemas de validación Pydantic (`UserCreate`) y el hashing
+Argon2 de `app.core.security`.
+"""
+
 from getpass import getpass
 
 from pydantic import ValidationError
@@ -11,6 +19,12 @@ from app.schemas.user import UserCreate
 
 
 def create_admin() -> None:
+    """Solicita datos por consola, valida con Pydantic y crea un administrador.
+
+    Ejecuta la inserción dentro de `SessionLocal.begin()`, que gestiona
+    automáticamente el commit si el bloque finaliza sin errores o el rollback
+    en caso de excepción.
+    """
 
     print("=== Create Administrator ===")
 

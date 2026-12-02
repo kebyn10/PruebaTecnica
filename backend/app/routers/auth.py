@@ -1,3 +1,10 @@
+"""
+Define los endpoints HTTP de autenticación y gestión de sesión del usuario.
+
+Delega la lógica de validación y persistencia de sesiones a `auth_service` y
+configura las cookies `HttpOnly`, `SameSite=Strict` y cabeceras `Cache-Control`.
+"""
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -49,6 +56,24 @@ def login(
     response: Response,
     db: Session = Depends(get_db)
 ):
+    """Autentica al usuario con correo y contraseña y emite una cookie de sesión.
+
+    Requiere origen confiable (protección CSRF). Si las credenciales son
+    válidas y la cuenta está activa, persiste la sesión en PostgreSQL y envía
+    el token opaco en una cookie `HttpOnly`, `SameSite=Strict` con `Cache-Control: no-store`.
+
+    Args:
+        data: Credenciales validadas (`email` y `password`).
+        response: Objeto de respuesta HTTP para adjuntar cookie y cabeceras.
+        db: Sesión de base de datos.
+
+    Returns:
+        UserResponse: Datos públicos del usuario autenticado.
+
+    Raises:
+        HTTPException: 401 si las credenciales son incorrectas o la cuenta está inactiva;
+            403 si falla la validación de `Origin`; 422 si el cuerpo es inválido.
+    """
 
     user = authenticate_user(
         db,
@@ -88,6 +113,21 @@ def logout(
     request: Request,
     db: Session = Depends(get_db)
 ):
+    """Revoca la sesión actual en PostgreSQL y elimina la cookie del navegador.
+
+    Requiere origen confiable (`require_trusted_origin`). Es idempotente: si no
+    hay cookie presente, igualmente limpia la cookie en la respuesta 204.
+
+    Args:
+        request: Petición HTTP con las cookies del cliente.
+        db: Sesión de base de datos.
+
+    Returns:
+        Response: Respuesta vacía con código HTTP 204.
+
+    Raises:
+        HTTPException: 403 si la cabecera `Origin` no está en `ALLOWED_ORIGINS`.
+    """
 
     token = request.cookies.get(
         SESSION_COOKIE_NAME
@@ -117,6 +157,18 @@ def me(
     response: Response,
     current_user: User = Depends(get_current_user)
 ):
+    """Retorna el perfil del usuario actualmente autenticado.
+
+    Args:
+        response: Objeto de respuesta HTTP para fijar `Cache-Control: no-store`.
+        current_user: Usuario autenticado resuelto por `get_current_user`.
+
+    Returns:
+        UserResponse: Perfil del usuario autenticado.
+
+    Raises:
+        HTTPException: 401 si no hay sesión válida.
+    """
 
     response.headers["Cache-Control"] = "no-store"
 

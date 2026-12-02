@@ -1,3 +1,11 @@
+"""
+Define el modelo ORM para las sesiones de usuario persistidas en PostgreSQL.
+
+Permite autenticar peticiones mediante tokens opacos cuyo hash SHA-256 se
+almacena en la tabla `sessions`, habilitando expiración y revocación inmediata
+en el servidor (por cierre de sesión o desactivación de cuenta).
+"""
+
 import uuid
 from datetime import datetime
 
@@ -8,6 +16,13 @@ from app.core.database import Base
 
 
 class UserSession(Base):
+    """Modelo ORM para la tabla `sessions`.
+
+    Registra el ciclo de vida de cada sesión emitida: propietario (`user_id`),
+    hash SHA-256 de 64 caracteres hexadecimales (`token_hash`), fecha de
+    expiración (`expires_at`) y marca temporal de revocación (`revoked_at`).
+    """
+
     __tablename__ = "sessions"
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -16,6 +31,7 @@ class UserSession(Base):
         default=uuid.uuid4
     )
 
+    # ON DELETE CASCADE elimina automáticamente las sesiones si se borra el usuario.
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid,
         ForeignKey("users.id", ondelete="CASCADE"),
