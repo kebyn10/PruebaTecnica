@@ -20,18 +20,20 @@ def generate_token(identity: str, room_name: str) -> str:
 
     token.with_identity(identity)
 
-    token.with_ttl(timedelta(minutes=10))
+    token.with_ttl(timedelta(minutes=2))
 
     token.with_grants(
-        api.VideoGrants(
-            room_join=True,
-            room=room_name,
-            can_publish=True,
-            can_subscribe=True,
-            can_publish_data=False,
-            can_publish_sources=["microphone"]
-        )
+    api.VideoGrants(
+        room_join=True,
+        room=room_name,
+        room_create=False,
+        room_admin=False,
+        can_publish=True,
+        can_subscribe=True,
+        can_publish_data=False,
+        can_publish_sources=["microphone"]
     )
+)
 
     return token.to_jwt()
 
@@ -41,9 +43,9 @@ def generate_token(identity: str, room_name: str) -> str:
 class LiveKitServiceError(Exception):
     pass
 
-
 async def get_active_participants(
-    room_name: str
+    room_name: str,
+    active_only: bool = True
 ) -> set[str]:
 
     try:
@@ -61,7 +63,11 @@ async def get_active_participants(
             return {
                 participant.identity
                 for participant in result.participants
-                if participant.state == ParticipantInfo.ACTIVE
+                if (
+                    participant.state == ParticipantInfo.ACTIVE
+                    if active_only
+                    else participant.state != ParticipantInfo.DISCONNECTED
+                )
             }
 
     except api.TwirpError as error:
@@ -78,8 +84,6 @@ async def get_active_participants(
         raise LiveKitServiceError(
             "Unable to connect to LiveKit."
         ) from error
-
-    
 
 
 async def close_room(room_name: str) -> None:
@@ -103,6 +107,39 @@ async def close_room(room_name: str) -> None:
 
         raise LiveKitServiceError(
             "Unable to close LiveKit room."
+        ) from error
+
+    except (ClientError, TimeoutError) as error:
+
+        raise LiveKitServiceError(
+            "Unable to connect to LiveKit."
+        ) from error
+
+
+
+
+
+async def create_room(room_name: str) -> None:
+
+    try:
+        async with api.LiveKitAPI() as client:
+
+            await asyncio.wait_for(
+                client.room.create_room(
+                    api.CreateRoomRequest(
+                        name=room_name,
+                        max_participants=2,
+                        empty_timeout=120,
+                        departure_timeout=20
+                    )
+                ),
+                timeout=5
+            )
+
+    except api.TwirpError as error:
+
+        raise LiveKitServiceError(
+            "Unable to create LiveKit room."
         ) from error
 
     except (ClientError, TimeoutError) as error:

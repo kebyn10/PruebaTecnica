@@ -173,7 +173,6 @@ def execute_call_action(
 
 
 
-
 @router.post(
     "/{call_id}/accept",
     response_model=CallResponse,
@@ -185,14 +184,22 @@ def accept(
     db: Session = Depends(get_db)
 ):
 
-    return execute_call_action(
-        accept_call,
-        db,
-        call_id,
-        current_user
-    )
+    try:
+        return execute_call_action(
+            accept_call,
+            db,
+            call_id,
+            current_user
+        )
 
+    except LiveKitServiceError:
+        db.rollback()
 
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to create LiveKit room."
+        )
+    
 @router.post(
     "/{call_id}/reject",
     response_model=CallResponse,

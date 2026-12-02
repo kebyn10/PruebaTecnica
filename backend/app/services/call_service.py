@@ -11,12 +11,14 @@ from app.models.call import Call, CallStatus
 
 from app.core.config import (
     LIVEKIT_URL,
-    CALL_RING_TIMEOUT_SECONDS
+    CALL_RING_TIMEOUT_SECONDS,
+    CALL_CONNECTION_DEADLINE_SECONDS
 )
 from app.services.livekit_service import (
     generate_token,
     get_active_participants,
-    close_room
+    close_room,
+    create_room
 )
 ACTIVE_CALL_STATUSES = (
     CallStatus.RINGING,
@@ -79,8 +81,10 @@ def create_call(
 
     if caller.role == receiver.role:
         raise InvalidCallError(
-            "Calls must be between administrators and residents."
-        )
+        "Calls must be between administrators and residents."
+    )
+
+    reconcile_active_calls(db, participant_ids)
 
     busy_statement = (
         select(Call.id)
@@ -223,7 +227,6 @@ def get_call_by_id(
 
     return call
 
-
 def accept_call(
     db: Session,
     call_id: uuid.UUID,
@@ -247,14 +250,16 @@ def accept_call(
             "The call is not ringing."
         )
 
+    asyncio.run(
+        create_room(call.room_name)
+    )
+
     call.status = CallStatus.CONNECTING
 
     db.commit()
     db.refresh(call)
 
     return call
-
-
 
 
 def reject_call(
@@ -357,6 +362,73 @@ def create_call_token(
         "participant_token": token
     }
 
+def reconcile_call(call: Call) -> None:
+
+    if call.status not in (
+        CallStatus.CONNECTING,
+        CallStatus.IN_PROGRESS
+    ):
+        return
+
+    expected_participants = {
+        str(call.caller_id),
+        str(call.receiver_id)
+    }
+
+    participants = asyncio.run(
+        get_active_participants(
+            call.room_name,
+            active_only=(
+                call.status == CallStatus.CONNECTING
+            )
+        )
+    )
+
+    now = datetime.now(timezone.utc)
+
+    both_present = expected_participants.issubset(
+        participants
+    )
+
+    if call.status == CallStatus.CONNECTING:
+
+        if both_present:
+
+            call.status = CallStatus.IN_PROGRESS
+            call.started_at = now
+
+        elif (
+            now - call.requested_at
+        ).total_seconds() >= CALL_CONNECTION_DEADLINE_SECONDS:
+
+            asyncio.run(
+                close_room(call.room_name)
+            )
+
+            call.status = CallStatus.FAILED
+            call.ended_at = datetime.now(timezone.utc)
+            call.duration_seconds = 0
+
+    elif call.status == CallStatus.IN_PROGRESS:
+
+        if not both_present:
+
+            asyncio.run(
+                close_room(call.room_name)
+            )
+
+            now = datetime.now(timezone.utc)
+
+            call.status = CallStatus.COMPLETED
+            call.ended_at = now
+
+            call.duration_seconds = max(
+                0,
+                int(
+                    (now - call.started_at).total_seconds()
+                )
+            )
+
 
 def sync_call(
     db: Session,
@@ -371,34 +443,12 @@ def sync_call(
         lock=True
     )
 
-    if call.status != CallStatus.CONNECTING:
-        db.commit()
-        return call
-
-    active_participants = asyncio.run(
-        get_active_participants(call.room_name)
-    )
-
-    expected_participants = {
-        str(call.caller_id),
-        str(call.receiver_id)
-    }
-
-    if expected_participants.issubset(
-        active_participants
-    ):
-
-        call.status = CallStatus.IN_PROGRESS
-        call.started_at = datetime.now(timezone.utc)
+    reconcile_call(call)
 
     db.commit()
     db.refresh(call)
 
     return call
-
-
-
-
 
 
 def end_call(
@@ -483,3 +533,37 @@ def expire_unanswered_calls(
 
     db.execute(statement)
     db.commit()
+
+
+
+
+def reconcile_active_calls(
+    db: Session,
+    participant_ids: list[uuid.UUID]
+) -> None:
+
+    statement = (
+        select(Call)
+        .where(
+            Call.status.in_(
+                (
+                    CallStatus.CONNECTING,
+                    CallStatus.IN_PROGRESS
+                )
+            ),
+            or_(
+                Call.caller_id.in_(participant_ids),
+                Call.receiver_id.in_(participant_ids)
+            )
+        )
+        .order_by(Call.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
+    calls = db.scalars(statement).all()
+
+    for call in calls:
+        reconcile_call(call)
+
+    db.flush()
