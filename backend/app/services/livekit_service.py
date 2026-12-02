@@ -3,6 +3,10 @@ from datetime import timedelta
 
 from dotenv import load_dotenv
 from livekit import api
+import asyncio
+
+from aiohttp import ClientError
+from livekit.protocol.models import ParticipantInfo
 
 load_dotenv()
 
@@ -30,3 +34,79 @@ def generate_token(identity: str, room_name: str) -> str:
     )
 
     return token.to_jwt()
+
+
+
+
+class LiveKitServiceError(Exception):
+    pass
+
+
+async def get_active_participants(
+    room_name: str
+) -> set[str]:
+
+    try:
+        async with api.LiveKitAPI() as client:
+
+            result = await asyncio.wait_for(
+                client.room.list_participants(
+                    api.ListParticipantsRequest(
+                        room=room_name
+                    )
+                ),
+                timeout=5
+            )
+
+            return {
+                participant.identity
+                for participant in result.participants
+                if participant.state == ParticipantInfo.ACTIVE
+            }
+
+    except api.TwirpError as error:
+
+        if error.code == "not_found":
+            return set()
+
+        raise LiveKitServiceError(
+            "Unable to query LiveKit."
+        ) from error
+
+    except (ClientError, TimeoutError) as error:
+
+        raise LiveKitServiceError(
+            "Unable to connect to LiveKit."
+        ) from error
+
+    
+
+
+async def close_room(room_name: str) -> None:
+
+    try:
+        async with api.LiveKitAPI() as client:
+
+            await asyncio.wait_for(
+                client.room.delete_room(
+                    api.DeleteRoomRequest(
+                        room=room_name
+                    )
+                ),
+                timeout=5
+            )
+
+    except api.TwirpError as error:
+
+        if error.code == "not_found":
+            return
+
+        raise LiveKitServiceError(
+            "Unable to close LiveKit room."
+        ) from error
+
+    except (ClientError, TimeoutError) as error:
+
+        raise LiveKitServiceError(
+            "Unable to connect to LiveKit."
+        ) from error

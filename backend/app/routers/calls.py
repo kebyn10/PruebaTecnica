@@ -2,12 +2,13 @@ from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
-    Query
+    Query,
+    Response
 )
 import uuid
 
 from sqlalchemy.orm import Session
-
+from app.services.livekit_service import LiveKitServiceError
 from app.core.database import get_db
 
 from app.core.dependencies import (
@@ -20,7 +21,8 @@ from app.models.user import User
 from app.schemas.call import (
     CallCreate,
     CallResponse,
-    CallContactResponse
+    CallContactResponse,
+    CallTokenResponse
 )
 
 from app.services.call_service import (
@@ -32,6 +34,9 @@ from app.services.call_service import (
     accept_call,
     reject_call,
     cancel_call,
+    create_call_token,
+    sync_call,
+    end_call,
     CallParticipantNotFoundError,
     InvalidCallError,
     UserBusyError,
@@ -244,3 +249,104 @@ def get_by_id(
         call_id,
         current_user
     )
+
+
+
+
+
+@router.post(
+    "/{call_id}/token",
+    response_model=CallTokenResponse,
+    dependencies=[Depends(require_trusted_origin)]
+)
+def token(
+    call_id: uuid.UUID,
+    response: Response,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    try:
+        credentials = create_call_token(
+            db,
+            call_id,
+            current_user
+        )
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return credentials
+
+    except CallNotFoundError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=404,
+            detail="Call not found."
+        )
+
+    except InvalidCallStateError as error:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        )
+
+@router.post(
+    "/{call_id}/sync",
+    response_model=CallResponse,
+    dependencies=[Depends(require_trusted_origin)]
+)
+def sync(
+    call_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    try:
+        return execute_call_action(
+            sync_call,
+            db,
+            call_id,
+            current_user
+        )
+
+    except LiveKitServiceError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=503,
+            detail="LiveKit service unavailable."
+        )   
+
+
+
+
+
+@router.post(
+    "/{call_id}/end",
+    response_model=CallResponse,
+    dependencies=[Depends(require_trusted_origin)]
+)
+def end(
+    call_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    try:
+        return execute_call_action(
+            end_call,
+            db,
+            call_id,
+            current_user
+        )
+
+    except LiveKitServiceError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to close LiveKit room."
+        )
